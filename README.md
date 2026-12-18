@@ -1,2 +1,0 @@
-# Bomberos-
-Revisión de unidades 

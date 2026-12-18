@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bomberos Municipales Departamentales</title>
+  <style>
+    :root {
+      --rojo-bomberos: #c8102e;
+      --rojo-oscuro: #9b0b22;
+      --gris-fondo: #f4f6f8;
+      --gris-borde: #d1d5db;
+      --texto-principal: #1f2937;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background-color: var(--gris-fondo);
+      color: var(--texto-principal);
+      margin: 0 auto;
+      padding: 24px;
+      max-width: 850px;
+    }
+
+    h2 {
+      background-color: var(--rojo-bomberos);
+      color: #ffffff;
+      padding: 16px 20px;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 1.35rem;
+      margin-top: 0;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--texto-principal);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: #ffffff;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    th {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid var(--gris-borde);
+      font-weight: 500;
+    }
+
+    .tabla-checklist tr:first-child {
+      background-color: #374151;
+      color: #ffffff;
+    }
+
+    .tabla-checklist tr:first-child th {
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+    }
+
+    .tabla-checklist tr:not(:first-child):nth-child(even) {
+      background-color: #f9fafb;
+    }
+
+    .tabla-checklist tr:not(:first-child):hover {
+      background-color: #fef2f2;
+    }
+
+    select {
+      width: 100%;
+      max-width: 260px;
+      padding: 8px 12px;
+      font-size: 0.95rem;
+      border: 1px solid var(--gris-borde);
+      border-radius: 6px;
+      background-color: #ffffff;
+      color: var(--texto-principal);
+      cursor: pointer;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--rojo-bomberos);
+      box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.15);
+    }
+
+    .content-input {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    input[type="radio"] {
+      accent-color: var(--rojo-bomberos);
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .no-print {
+      text-align: right;
+      margin-top: 20px;
+    }
+
+    button {
+      background-color: var(--rojo-bomberos);
+      color: #ffffff;
+      border: none;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: var(--rojo-oscuro);
+    }
+
+    @media print {
+      body {
+        background-color: #ffffff;
+        padding: 0;
+        max-width: 100%;
+      }
+      h2, .tabla-checklist tr:first-child {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      table {
+        box-shadow: none;
+        border: 1px solid var(--gris-borde);
+      }
+      select {
+        border: none;
+        font-weight: bold;
+        appearance: none;
+      }
+      .no-print {
+        display: none;
+      }
+      @page {
+        size: letter;
+        margin: 15mm;
+      }
+    }
+
+    .campo-grupo {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: 480px;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    
+    .campo-etiqueta {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .campo-parrafo {
+      width: 100%;
+      min-height: 110px;
+      padding: 12px 14px;
+      font-family: inherit; /* Importante: textarea no hereda la fuente por defecto */
+      font-size: 16px;
+      line-height: 1.5;
+      color: #0f172a;
+      background-color: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      box-sizing: border-box;
+      resize: vertical; /* Permite agrandar solo hacia abajo sin romper el diseño */
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .campo-parrafo::placeholder {
+      color: #94a3b8;
+    }
+
+    .campo-parrafo:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .campo-ayuda {
+      font-size: 12px;
+      color: #64748b;
+    }
+    
+    
+  #reloj {
+    display: inline-block;
+    padding: 14px 24px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #f8fafc;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    border: 1px solid #334155;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.3px;
+  }
+
+  #reloj::first-letter {
+    text-transform: uppercase;
+  }
+
+  </style>
+</head>
+<body>
+  <h2>Reporte de Revisión de Vehículos por Pilotos y Jefes de Servicio</h2>
+
+  <!--Fecha y Hora-->  
+  <time id="reloj" datetime=""></time>
+
+<script>
+  const reloj = document.getElementById("reloj");
+
+  function actualizarReloj() {
+    const ahora = new Date();
+    const formato = new Intl.DateTimeFormat("es-GT", {
+      timeZone: "America/Guatemala",
+      dateStyle: "full",
+      timeStyle: "medium",
+    });
+
+    reloj.textContent = formato.format(ahora);
+    reloj.dateTime = ahora.toISOString();
+  }
+
+  actualizarReloj();
+  setInterval(actualizarReloj, 1000);
+</script>
+<br>
+<br>
+
+  <!-- Selección de Unidad -->
+  <table>
+    <tr>
+      <th style="width: 30%;"><h3>Unidad</h3></th>
+      <th>
+        <select>
+          <option>AD-100</option>
+          <option>RD-66</option>
+          <option>ASJ-01</option>
+          <option>ASJ-02</option>
+          <option>ASJ-03</option>
+          <option>ASJ-04</option>
+          <option>ASJ-05</option>
+          <option>TSJ-01</option>
+        </select>
+      </th>
+    </tr>
+  </table>
+  
+  <!-- Tabla de checklist -->
+  <table class="tabla-checklist">
+    <tr>
+      <th style="width: 60px;">No.</th>
+      <th>Nombre</th>
+      <th colspan="2" style="width: 180px;">Sí / No</th>
+    </tr>
+    <tr>
+      <th>1.</th>
+      <th>Aceite de motor</th>
+      <th><label class="content-input"><input type="radio" name="num_uno" value="Si"> Sí</label></th>
+      <th><label class="content-input"><input type="radio" name="num_uno" value="No"> No</label></th>
+    </tr>
+    <tr>
+      <th>2.</th>
+      <th>Refrigerante</th>
+      <th><label class="content-input"><input type="radio" name="num_dos" value="Si"> Sí</label></th>
+      <th><label class="content-input"><input type="radio" name="num_dos" value="No"> No</label></th>
+    </tr>
+    <tr>
+      <th>3.</th>
+      <th>Hidráulico</th>
+      <th><label class="content-input"><input type="radio" name="num_tres" value="Si"> Sí</label></th>
+      <th><label class="content-input"><input type="radio" name="num_tres" value="No"> No</label></th>
+    </tr>
+    <tr>
+        <th>4.</th>
+        <th>Luces del Tablero</th>
+        <th>
+            <label class="content-input">
+            <input type="radio" name="num_cuatro" value="Si"> Sí</label>
+        </th>
+        <th>
+            <label class="content-input">
+            <input type="radio" name="num_cuatro" value="No"> No</label>
+        </th>
+    </tr>
+    <tr>
+      <th>5.</th>
+      <th>Luces Bajas</th>
+      <th><label class="content-input"><input type="radio" name="num_cinco" value="Si"> Sí</label></th>
+      <th><label class="content-input"><input type="radio" name="num_cinco" value="No"> No</label></th>
+    </tr>
+    <tr>
+      <th>6.</th>
+      <th>Luces Altas</th>
+      <th><label class="content-input"><input type="radio" name="num_seis" value="Si"> Sí</label></th>
+      <th><label class="content-input"><input type="radio" name="num_seis" value="No"> No</label></th>
+    </tr>
+    <tr>
+      <th>7.</th>
+      <th>Pide Vias</th>
+      <th><label class="content-input"><input type="radio" name="num_siete" value="Si"> Sí</label></th>
+      <th><label class="content-input"><input type="radio" name="num_siete" value="No"> No</label></th>
+    </tr>
+    <tr>
+      <th>8.</th>
+      <th>Luces de Emergencia</th>
+      <th><label class="content-input"><input type="radio" name="num_ocho" value="Si">Sí</label></th>
+      <th><label class="content-input"><input type="radio" name="num_ocho" value="No">No</label>
+      </th>
+    </tr>
+    <tr>
+        <th>9.</th>
+      <th>Luz de Toldo</th>
+      <th><label class="content-input"><input type="radio" name="num_nueve" value="Si">Sí</label></th>
+      <th><label class="content-input"><input type="radio" name="num_nueve" value="No">No</label>
+      </th>
+    </tr>
+    <tr>
+      <th>10.</th>.</th>
+      <th>Luz de Cabina</th>
+      <th><label class="content-input"><input type="radio" name="num_diez" value="Si">Sí</label></th>
+      <th><label class="content-input"><input type="radio" name="num_diez" value="No">No</label>
+      </th>
+    </tr>
+    <tr>
+        <th>11.</th>
+      <th>Claxon</th>
+      <th><label class="content-input"><input type="radio" name="num_once" value="Si">Sí</label></th>
+      <th><label class="content-input"><input type="radio" name="num_once" value="No">No</label>
+      </th>
+    </tr>
+    <tr>
+        <th>12.</th>
+      <th>Sirena</th>
+      <th><label class="content-input"><input type="radio" name="num_doce" value="Si">Sí</label></th>
+      <th><label class="content-input"><input type="radio" name="num_doce" value="No">No</label>
+      </th>
+    </tr>
+        <tr>
+      <th>13.</th>
+      <th>Retrovisores</th>
+      <th><label class="content-input"><input type="radio" name="num_trece" value="Si">Sí</label></th>
+      <th><label class="content-input"><input type="radio" name="num_trece" value="No">No</label>
+      </th>
+    </tr>
+        <tr>
+      <th>14.</th>
+      <th>Plumillas</th>
+      <th><label class="content-input"><input type="radio" name="num_catorce" value="Si">Sí</label></th>
+      <th><label class="content-input"><input type="radio" name="num_catorce" value="No">No</label>
+      </th>
+    </tr>
+        <tr>
+      <th>15.</th>
+      <th>Cerraduras</th>
+      <th><label class="content-input"><input type="radio" name="num_quince" value="Si">Sí</label></th>
+      <th><label class="content-input"><input type="radio" name="num_quince" value="No">No</label>
+      </th>
+    </tr>
+        <tr>
+      <th>16.</th>
+      <th>Radio central 20-10</th>
+      <th><label class="content-input"><input type="radio" name="num_dieciseis" value="Si">Sí</label></th>
+      <th><label class="content-input"><input type="radio" name="num_dieciseis" value="No">No</label>
+      </th>
+    </tr>
+        <tr>
+      <th>17.</th>
+      <th>Antena</th>
+      <th><label class="content-input"><input type="radio" name="num_diecisiete" value="Si">Sí</label></th>
+      <th><label class="content-input"><input type="radio" name="num_diecisiete" value="No">No</label>
+      </th>
+    </tr>
+        <tr>
+      <th>18.</th>
+      <th>Logotipos y Emblemas</th>
+      <th><label class="content-input"><input type="radio" name="num_dieciocho" value="Si">Sí</label></th>
+      <th><label class="content-input"><input type="radio" name="num_dieciocho" value="No">No</label>
+      </th>
+    </tr>
+        <tr>
+      <th>19.</th>
+      <th>Cinturones de Segurudad</th>
+      <th><label class="content-input"><input type="radio" name="num_diecinueve" value="Si">Sí</label></th>
+      <th><label class="content-input"><input type="radio" name="num_diecinueve" value="No">No</label>
+      </th>
+    </tr>
+        <tr>
+      <th>20.</th>
+      <th>Alfombras</th>
+      <th><label class="content-input"><input type="radio" name="num_veite" value="Si">Sí</label></th>
+      <th><label class="content-input"><input type="radio" name="num_veite" value="No">No</label>
+      </th>
+    </tr>
+        <tr>
+      <th>21.</th>
+      <th>Estado de llantas</th>
+      <th><label class="content-input"><input type="radio" name="num_veinteuno" value="Si">Sí</label></th>
+      <th><label class="content-input"><input type="radio" name="num_veinteuno" value="No">No</label>
+      </th>
+    </tr>
+        <tr>
+      <th>22.</th>
+      <th>Llave chuchos</th>
+      <th><label class="content-input"><input type="radio" name="num_veintedos" value="Si">Sí</label></th>
+      <th><label class="content-input"><input type="radio" name="num_veintedos" value="No">No</label>
+      </th>
+    </tr>
+        <tr>
+      <th>23.</th>
+      <th>Luces de Emergencia</th>
+      <th><label class="content-input"><input type="radio" name="num_veitetres" value="Si">Sí</label></th>
+      <th><label class="content-input"><input type="radio" name="num_veitetres" value="No">No</label>
+      </th>
+    </tr>
+        <tr>
+      <th>24.</th>
+      <th>Tricket</th>
+      <th><label class="content-input"><input type="radio" name="num_ventecuatro" value="Si">Sí</label></th>
+      <th><label class="content-input"><input type="radio" name="num_veitecuatro" value="No">No</label>
+      </th>
+    </tr>
+        <tr>
+      <th>25.</th>
+      <th>Extintor</th>
+      <th><label class="content-input"><input type="radio" name="num_veintecinco" value="Si">Sí</label></th>
+      <th><label class="content-input"><input type="radio" name="num_veintecinco" value="No">No</label>
+      </th>
+    </tr>
+        <tr>
+      <th>26.</th>
+      <th>Camilla campos limpios</th>
+      <th><label class="content-input"><input type="radio" name="num_ocho" value="Si">Sí</label></th>
+      <th><label class="content-input"><input type="radio" name="num_ocho" value="No">No</label>
+      </th>
+    </tr>
+        <tr>
+      <th>27.</th>
+      <th>Inmovilizadores de extremidades</th>
+      <th><label class="content-input"><input type="radio" name="num_veitesiete" value="Si">Sí</label></th>
+      <th><label class="content-input"><input type="radio" name="num_veitesiete" value="No">No</label>
+      </th>
+    </tr>
+        <tr>
+      <th>28.</th>
+      <th>Cascos</th>
+      <th><label class="content-input"><input type="radio" name="num_veiteocho" value="Si">Sí</label></th>
+      <th><label class="content-input"><input type="radio" name="num_veiteocho" value="No">No</label>
+      </th>
+    </tr>
+        <tr>
+      <th>29.</th>
+      <th>Ferula Espinal</th>
+      <th><label class="content-input"><input type="radio" name="num_veintenueve" value="Si">Sí</label></th>
+      <th><label class="content-input"><input type="radio" name="num_veintenueve" value="No">No</label>
+      </th>
+    </tr>
+        <tr>
+      <th>30.</th>
+      <th>Ferula SCUP</th>
+      <th><label class="content-input"><input type="radio" name="num_treinta" value="Si">Sí</label></th>
+      <th><label class="content-input"><input type="radio" name="num_treinta" value="No">No</label>
+      </th>
+    </tr>
+  </table>
+
+  <!-- Personal -->
+  <table>
+    <tr>
+      <th style="width: 30%;"><h3>Recibe:</h3></th>
+      <th>
+        <select>
+          <option>Marco Guerra</option>
+          <option>Walter Monzon</option>
+          <option>Kevin Donis</option>
+          <option>Abner Coc</option>
+          <option>Eleser Pineda</option>
+          <option>German Morales</option>
+          <option>Wilmer Orellana</option>
+          <option>Eulalio Boch</option>
+        </select>
+      </th>
+    </tr>
+    <tr>
+      <th><h3>Entrega:</h3></th>
+      <th>
+        <select>
+          <option>Marco Guerra</option>
+          <option>Walter Monzon</option>
+          <option>Kevin Donis</option>
+          <option>Abner Coc</option>
+          <option>Eleser Pineda</option>
+          <option>German Morales</option>
+          <option>Wilmer Orellana</option>
+          <option>Eulalio Boch</option>
+        </select>
+      </th>
+    </tr>
+  </table>
+  
+
+    <div class="campo-grupo">
+      <label for="comentario" class="campo-etiqueta">Comentario o descripción</label>
+      <textarea 
+      id="comentario" 
+      name="comentario" 
+       class="campo-parrafo" 
+      rows="4" 
+      maxlength="300"
+       placeholder="Escribe aquí tu mensaje detallado..."
+     required
+      ></textarea>
+      <span class="campo-ayuda">Máximo 300 caracteres.</span>
+    </div>
+
+
+  
+  <div class="no-print">
+    <button type="button" onclick="window.print()">Imprimir / Guardar</button>
+  </div>
+<body>
+</html>
